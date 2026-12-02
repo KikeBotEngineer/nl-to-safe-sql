@@ -38,7 +38,7 @@ flowchart LR
 
 | # | Etapa | Detalle |
 |---|---|---|
-| 1 | Normalización | spaCy `es_core_news_sm`: minúsculas, sin acentos para comparar, lemas ("vendieron" → "vender") |
+| 1 | Normalización | spaCy `es_core_news_sm`: minúsculas, sin acentos para comparar, lemas ("vendió" → "vender"). El modelo pequeño se equivoca en algunas formas ("vendieron" → "vendar"), así que las intenciones comparan lemas **y** tokens normalizados |
 | 2 | Entidades | Regex para números, años, meses, rangos y `#factura`. Nombres de artistas, géneros, países y clientes contra **catálogos cargados de la BD** con RapidFuzz |
 | 3 | Intención | Pirámide de prioridades (§4). Cada intención declara sus palabras clave y lemas |
 | 4 | Estado | Compara los parámetros de la intención con las entidades encontradas (§5) |
@@ -71,6 +71,8 @@ Cada intención es una entrada declarativa: nombre, palabras clave, parámetros 
 | `artist`, `genre`, `country`, `customer` | Valores existentes en la BD, con tolerancia a errores de escritura. Países y géneros aceptan alias en español ("Alemania" → `Germany`) |
 
 Un año suelto ("en 2010") llena `year` **y** `period`, así `monthly_revenue` no pide un año que el usuario ya dio.
+
+Un rango solo se reconoce con forma explícita: "entre X y Y" o "de/desde X a/hasta Y". Si aparecen dos valores del mismo tipo ("Alemania y Brasil", "2010 y 2012"), no se descarta ninguno en silencio: la extracción marca `multiple_<entidad>` y la respuesta pide uno solo, sin SQL. Un mes sin año o una fecha relativa también se marcan y se piden explícitos.
 
 Las fechas relativas ("el mes pasado") **no se interpretan**: el dataset es histórico y adivinar la fecha de referencia daría resultados engañosos. La respuesta pide un periodo explícito.
 
