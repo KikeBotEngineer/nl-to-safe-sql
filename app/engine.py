@@ -55,7 +55,7 @@ def ask(question: str, context: dict | None, catalogs: dict) -> dict:
     ctx_params = _check_context(context, catalogs) if context else {}
     ents = entities.extract(question, catalogs)
     notes = ents.pop("notes")
-    det = intents.detect(question, ents)
+    det = intents.detect(question, {**ents, "notes": notes})  # invoice_hash: prioridad absoluta
 
     if det and "tie" in det:
         return _reply("ambiguous", candidates={"intent": det["tie"]}, notes=notes,

@@ -126,3 +126,7 @@ def test_multiple_values_are_flagged_not_dropped(q, kind):
 ])
 def test_explicit_ranges(q, value):
     assert ex(q)["period"]["value"] == value
+
+
+def test_limit_before_noun():
+    assert ex("las 10 canciones más vendidas de Santana")["limit"] == 10

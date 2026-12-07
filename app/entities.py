@@ -112,6 +112,8 @@ def _numbers(t, used, out, notes):
         if i in used or not re.fullmatch(r"\d+", x) or int(x) <= 0:
             continue
         nxt = t[i + 1] if i + 1 < n else ""
+        if nxt in ("canciones", "cancion", "temas") and i + 2 < n and t[i + 2] == "mas":
+            nxt = "mas"  # "las 10 canciones mas vendidas"
         if (i and t[i - 1] == "top") or nxt in ("mas", "primeros", "primeras", "mejores"):
             out["limit"] = min(int(x), MAX_LIMIT)
             if int(x) > MAX_LIMIT:

@@ -146,3 +146,9 @@ def test_invariant(q):
 def test_huge_invoice_number_is_not_an_invoice_id():
     r = ask("detalle de la factura 99999999999999999999")
     assert r["state"] == "missing_params" and r["sql"] is None
+
+
+def test_hash_id_has_absolute_priority_without_vocabulary():
+    r = ask("muéstrame #412")
+    assert r["state"] == "ready" and r["intent"]["level"] == "absolute"
+    assert r["sql_params"]["invoice_id"] == 412
