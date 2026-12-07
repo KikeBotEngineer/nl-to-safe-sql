@@ -166,7 +166,7 @@ Una prueba recorre **todas** las plantillas y verifica que tengan `LIMIT` y que 
 
 **Otros:** `GET /intents` (catálogo con ejemplos), `GET /health`, `/docs`.
 
-**Errores:** `422` si la entrada es inválida, `504` si se pasa el timeout de la consulta.
+**Errores:** `422` si la entrada o el `context` son inválidos, `413` si el cuerpo pasa de 16 KB (se corta antes de parsear el JSON), `504` si se pasa el timeout de la consulta.
 
 ## 8. Evaluación
 

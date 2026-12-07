@@ -59,6 +59,6 @@ class AskResponse(BaseModel):
     sql: str | None = None
     sql_params: dict[str, Any] | None = None
     rows: list[dict[str, Any]] | None = None
-    context: Context | None = None
+    context: dict[str, Any] | None = None  # tal cual lo arma el motor: sin nulos
     notes: list[str] = []
     examples: dict[str, list[str]] | None = None
