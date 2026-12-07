@@ -28,7 +28,7 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
-def run(sql: str, params: list, timeout: float = 2.0) -> list[dict]:
+def run(sql: str, params: list | dict, timeout: float = 2.0) -> list[dict]:
     conn = connect()
     deadline = time.monotonic() + timeout
     conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)

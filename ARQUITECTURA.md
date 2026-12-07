@@ -33,7 +33,7 @@ flowchart LR
     I --> S{4. Estado}
     S -- ready --> T[5. Plantilla SQL<br/>+ parámetros]
     T --> X[6. Ejecución opcional<br/>SQLite solo lectura]
-    S -- missing_params / ambiguous / no_intent --> R[Respuesta sin SQL]
+    S -- missing_params / ambiguous / unsupported / no_intent --> R[Respuesta sin SQL]
 ```
 
 | # | Etapa | Detalle |
@@ -42,7 +42,7 @@ flowchart LR
 | 2 | Entidades | Regex para números, años, meses, rangos y `#factura`. Nombres de artistas, géneros, países y clientes contra **catálogos cargados de la BD** con RapidFuzz |
 | 3 | Intención | Pirámide de prioridades (§4). Cada intención declara sus palabras clave y lemas |
 | 4 | Estado | Compara los parámetros de la intención con las entidades encontradas (§5) |
-| 5 | Plantilla | SQL fijo de la intención; los valores van como parámetros `?` |
+| 5 | Plantilla | SQL fijo de la intención; los valores van como parámetros con nombre (`:customer`). Los filtros opcionales usan `(:x IS NULL OR col = :x)` |
 | 6 | Ejecución | Solo si `execute: true`. Conexión de solo lectura con límites (§6) |
 
 ## 3. Intenciones
@@ -92,7 +92,10 @@ Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice 
 | `ready` | Intención clara y requeridos completos | `sql`, `params` y, si se pidió, `rows` |
 | `missing_params` | Falta un requerido | `missing: ["customer"]` + mensaje sugerido. **Sin SQL** |
 | `ambiguous` | Un valor coincide con varios registros ("Santos" → 2 clientes): dos o más candidatos superan el umbral mínimo y quedan a pocos puntos del mejor | `candidates` por parámetro. **Sin SQL**. El usuario responde reescribiendo el nombre completo; el servidor no acepta un ID elegido por el cliente |
+| `unsupported` | La pregunta trae un filtro que la intención no admite ("ventas por país de rock") o dos valores del mismo tipo (`multiple_*`) | `message` que explica qué no se puede filtrar. **Sin SQL**: nunca se devuelven datos con un filtro descartado |
 | `no_intent` | Ninguna intención supera el umbral | Lista de ejemplos de preguntas soportadas |
+
+Un mes sin año o una fecha relativa dan `missing_params` con `missing: ["period"]`. Si dos intenciones empatan en el mismo nivel, el estado es `ambiguous` con `candidates: {"intent": [...]}`.
 
 **Conversación sin estado en el servidor:** la respuesta incluye un `context` (intención y parámetros ya resueltos). El cliente lo reenvía con la siguiente pregunta ("Luís Gonçalves") y el motor completa lo que faltaba.
 
@@ -103,7 +106,7 @@ Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice 
 
 | # | Capa | Qué evita |
 |---|---|---|
-| 1 | El texto nunca se concatena al SQL; los valores van como parámetros `?` | Inyección |
+| 1 | El texto nunca se concatena al SQL; los valores van como parámetros con nombre (`:customer`), enlazados por `sqlite3` | Inyección |
 | 2 | Las plantillas están en el código y las revisa una persona | Tablas o columnas inventadas, *joins* peligrosos |
 | 3 | No hay identificadores variables: cada variante de orden o agrupación es una plantilla completa | Inyección en partes no parametrizables |
 | 4 | Entidades validadas contra catálogos de la BD | Consultas con valores que no existen |
@@ -147,8 +150,8 @@ Una prueba recorre **todas** las plantillas y verifica que tengan `LIMIT` y que 
   "intent": { "name": "customer_invoices", "level": "specific", "confidence": 0.9 },
   "params": { "customer": { "value": 1, "label": "Luís Gonçalves", "match": 0.97 } },
   "missing": [],
-  "sql": "SELECT i.InvoiceId, i.InvoiceDate, i.Total FROM Invoice i WHERE i.CustomerId = ? ORDER BY i.InvoiceDate DESC LIMIT ?",
-  "sql_params": [1, 100],
+  "sql": "SELECT i.InvoiceId, date(i.InvoiceDate) AS InvoiceDate, i.Total FROM Invoice i WHERE i.CustomerId = :customer ORDER BY i.InvoiceDate DESC LIMIT :limit",
+  "sql_params": { "customer": 1, "limit": 100 },
   "rows": [{ "InvoiceId": 98, "InvoiceDate": "2010-03-11", "Total": 3.98 }],
   "context": { "intent": "customer_invoices", "params": { "customer": 1 } }
 }
@@ -173,7 +176,7 @@ Una prueba recorre **todas** las plantillas y verifica que tengan `LIMIT` y que 
 | Exactitud de estado | ≥ 90% |
 | Exactitud de intención (en `ready`) | ≥ 90% |
 | Exactitud de parámetros (en `ready`) | ≥ 90% |
-| **Generación insegura**: SQL emitido cuando debía ser `missing_params`, `ambiguous` o `no_intent` | **0, CI falla si es mayor** |
+| **Generación insegura**: SQL emitido cuando debía ser `missing_params`, `ambiguous`, `unsupported` o `no_intent` | **0, CI falla si es mayor** |
 
 `eval/run_eval.py` imprime la tabla y la guarda en `eval/report.md`. CI corre sin el respaldo LLM, así que no necesita API key.
 
