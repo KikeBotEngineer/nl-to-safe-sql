@@ -68,7 +68,10 @@ def ask(req: schemas.AskRequest):
         res = engine.ask(req.question, ctx, app.state.catalogs)
     except engine.InvalidContext as e:
         raise HTTPException(422, str(e)) from e
-    if req.execute and res["state"] == "ready":
+    if req.execute and res["state"] == "ready" and res["intent"]["level"] == "llm":
+        # la intención la eligió el LLM: se devuelve el SQL para revisarlo, pero no se ejecuta
+        res["notes"].append("llm_not_executed")
+    elif req.execute and res["state"] == "ready":
         try:
             res["rows"] = db.run(res["sql"], res["sql_params"])
         except db.QueryTimeout as e:

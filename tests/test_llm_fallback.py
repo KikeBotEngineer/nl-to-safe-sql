@@ -131,3 +131,22 @@ def test_context_and_tie_never_call_llm(on, monkeypatch, ask):
     r = ask("Luís Gonçalves", r["context"])
     assert r["intent"]["level"] == "context"
     assert ask("ventas por país y por mes")["state"] == "ambiguous"
+
+
+@needs_db
+def test_llm_level_is_never_executed(on, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import main
+
+    mock(monkeypatch, "top_tracks")
+
+    def boom(*a, **k):
+        raise AssertionError("no debe ejecutarse SQL elegido por el LLM")
+
+    monkeypatch.setattr(main.db, "run", boom)
+    with TestClient(main.app) as c:
+        r = c.post("/ask", json={"question": Q, "execute": True}).json()
+    assert r["state"] == "ready" and r["intent"]["level"] == "llm"
+    assert r["rows"] is None and "llm_not_executed" in r["notes"]
+    assert r["sql"] == INTENTS["top_tracks"]["sql"]
