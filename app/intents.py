@@ -31,7 +31,9 @@ LIMIT :limit""",
     },
     "customer_invoices": {
         "examples": ["facturas de Luís Gonçalves", "compras de Helena Holý en 2011"],
-        "specific": ["facturas de", "factura de", "compras de", "compras del"],
+        "specific": [
+            "facturas de", "facturas del", "factura de", "factura del", "compras de", "compras del",
+        ],
         "general": ["facturas", "factura", "compras", "compra", "comprado", "compro"],
         "required": {"customer"},
         "optional": {"period"},

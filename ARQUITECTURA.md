@@ -83,7 +83,7 @@ Las fechas relativas ("el mes pasado") **no se interpretan**: el dataset es hist
 3. **General:** vocabulario común ("ventas", "canciones"), desempatado por las entidades presentes. Por ejemplo, "ventas" con un artista se resuelve en `top_tracks` filtrado por ese artista.
 4. **Respaldo (opcional, `LLM_FALLBACK=on`):** Gemini recibe la pregunta y la **lista cerrada de intenciones** y devuelve solo un nombre del enum o `none`. No recibe el esquema de la BD ni produce SQL.
 
-Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice qué nivel decidió.
+Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice qué nivel decidió. Si la pregunta no trae intención y hay `context`, se usa la del contexto con nivel `context` (1.0). Si dos intenciones empatan, la respuesta no conserva el contexto: el usuario debe reformular.
 
 ## 5. Estados
 
@@ -99,8 +99,9 @@ Un mes sin año o una fecha relativa dan `missing_params` con `missing: ["period
 
 **Conversación sin estado en el servidor:** la respuesta incluye un `context` (intención y parámetros ya resueltos). El cliente lo reenvía con la siguiente pregunta ("Luís Gonçalves") y el motor completa lo que faltaba.
 
-- **El `context` no es confiable:** se valida con un modelo estricto (sin campos extra), la intención debe estar en el enum, los IDs se verifican contra los catálogos y `limit` se recorta de nuevo.
-- **Fusión:** si la pregunta nueva trae una intención de nivel absoluto o específico, reemplaza a la del contexto. Si no trae ninguna, se usa la del contexto. Los parámetros nuevos pisan a los anteriores.
+- **El `context` no es confiable:** se valida con un modelo estricto (sin campos extra), la intención debe estar en el enum, los IDs se verifican contra los catálogos y un parámetro que la intención no admite o un `limit` mayor a 100 se rechazan con `422` (solo un cliente alterado los enviaría).
+- **Fusión:** si la pregunta nueva trae una intención distinta a la del contexto, la reemplaza y los parámetros anteriores se descartan (no se arrastra, por ejemplo, el cliente de otra conversación). Si trae la misma, o ninguna, se usa la del contexto y los parámetros nuevos pisan a los anteriores.
+- **Avisos:** la respuesta incluye `notes` (por ejemplo `limit_capped`) para que el cliente muestre lo que se ajustó.
 
 ## 6. Capas de seguridad
 

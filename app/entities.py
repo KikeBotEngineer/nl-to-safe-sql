@@ -96,7 +96,7 @@ def _index(catalogs):
 def _numbers(t, used, out, notes):
     n = len(t)
     for i, x in enumerate(t):  # invoice_id
-        m = re.fullmatch(r"#(\d+)", x)
+        m = re.fullmatch(r"#(\d{1,9})", x)  # tope: cabe en INTEGER y en el esquema
         if m and int(m[1]) > 0:
             out["invoice_id"] = int(m[1])
             notes.append("invoice_hash")
@@ -104,7 +104,7 @@ def _numbers(t, used, out, notes):
             break
         if x in ("factura", "facturas"):
             j = i + 1 + (i + 1 < n and t[i + 1] in ("numero", "no", "nro", "num", "n"))
-            if j < n and re.fullmatch(r"\d+", t[j]) and int(t[j]) > 0:
+            if j < n and re.fullmatch(r"\d{1,9}", t[j]) and int(t[j]) > 0:
                 out["invoice_id"] = int(t[j])
                 used.add(j)
                 break
