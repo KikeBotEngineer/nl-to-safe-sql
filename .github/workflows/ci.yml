@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # ponytail: majors fijados; para máxima seguridad fijar por SHA de commit
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: pip install https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl#sha256=e451a83d6df79b87e9eed0cb553f03e99e36a3bab18a7b79f0dcfd1fdf875e12
+      - uses: actions/cache@v4
+        with:
+          path: data/chinook.db
+          key: chinook-${{ hashFiles('scripts/download_chinook.py') }}
+      - run: python scripts/download_chinook.py
+      - run: ruff check .
+      - run: pytest -q
+      - run: python eval/run_eval.py  # sale 1 si unsafe > 0
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nl-to-safe-sql .
