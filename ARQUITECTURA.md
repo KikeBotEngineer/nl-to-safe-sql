@@ -81,7 +81,7 @@ Las fechas relativas ("el mes pasado") **no se interpretan**: el dataset es hist
 1. **Absoluta:** si aparece un identificador exacto (`#98`), la intención es `invoice_detail` sin evaluar vocabulario.
 2. **Específica:** vocabulario que solo usa una intención ("por mes", "por país", "agente").
 3. **General:** vocabulario común ("ventas", "canciones"), desempatado por las entidades presentes. Por ejemplo, "ventas" con un artista se resuelve en `top_tracks` filtrado por ese artista.
-4. **Respaldo (opcional, `LLM_FALLBACK=on`):** Gemini recibe la pregunta y la **lista cerrada de intenciones** y devuelve solo un nombre del enum o `none`. No recibe el esquema de la BD ni produce SQL.
+4. **Respaldo (opcional, `LLM_FALLBACK=on`):** Gemini recibe la pregunta y la **lista cerrada de intenciones** y devuelve solo un nombre del enum o `none` (salida estructurada `text/x.enum`, validada de nuevo en el servidor). No recibe el esquema de la BD ni produce SQL. Solo se consulta si las reglas no encontraron intención **y** no hay `context`; un empate nunca va al LLM. Requiere `GEMINI_API_KEY`; el modelo se elige con `GEMINI_MODEL` (por defecto `gemini-2.5-flash`). Timeout de 5 s; cualquier error equivale a `none`. Está apagado por defecto porque envía la pregunta del usuario a un tercero y cada llamada tiene costo.
 
 Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice qué nivel decidió. Si la pregunta no trae intención y hay `context`, se usa la del contexto con nivel `context` (1.0). Si dos intenciones empatan, la respuesta no conserva el contexto: el usuario debe reformular.
 
@@ -203,7 +203,7 @@ nl-to-safe-sql/
 │   └── report.md
 ├── tests/
 ├── .github/workflows/ci.yml
-├── Dockerfile             # Incluye la descarga del modelo spaCy
+├── Dockerfile             # Modelo spaCy y Chinook fijados por versión + SHA-256; usuario sin privilegios
 ├── pyproject.toml
 ├── ARQUITECTURA.md
 └── README.md
@@ -228,7 +228,7 @@ nl-to-safe-sql/
 | API | FastAPI, Pydantic v2 |
 | NLP | spaCy (`es_core_news_sm`), RapidFuzz |
 | BD | SQLite (`sqlite3` de la librería estándar), dataset Chinook |
-| LLM (opcional) | Gemini (`google-genai`) |
+| LLM (opcional) | Gemini (`google-genai`, extra `pip install -e ".[llm]"`) |
 | Calidad | ruff, pytest, GitHub Actions |
 | Contenedor | `python:3.12-slim`, usuario sin privilegios |
 

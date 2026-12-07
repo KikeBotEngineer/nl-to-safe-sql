@@ -1,9 +1,11 @@
 """Evaluación (§8): corre engine.ask sobre eval/questions.yaml, sin ejecutar SQL ni LLM."""
+import os
 import sys
 from pathlib import Path
 
 import yaml
 
+os.environ["LLM_FALLBACK"] = "off"  # la evaluación nunca llama al LLM
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 

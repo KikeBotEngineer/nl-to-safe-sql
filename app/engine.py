@@ -1,5 +1,5 @@
 """Etapa 4: estados y contexto sin estado. Une entidades + intención y decide si hay SQL."""
-from app import entities, intents
+from app import entities, intents, llm_fallback
 from app.intents import INTENTS
 
 PARAM_ES = {
@@ -64,6 +64,9 @@ def ask(question: str, context: dict | None, catalogs: dict) -> dict:
         name, intent = det["name"], {k: det[k] for k in ("name", "level", "confidence")}
         if context and context["intent"] != name:
             ctx_params = {}  # intención nueva: no se arrastran parámetros anteriores
+    elif not context and (pick := llm_fallback.choose(question)):
+        name = pick  # el LLM solo elige la intención; params y SQL siguen siendo del motor
+        intent = {"name": name, "level": "llm", "confidence": 0.6}
     elif context:
         name = context["intent"]
         intent = {"name": name, "level": "context", "confidence": 1.0}
