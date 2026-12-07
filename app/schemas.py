@@ -13,7 +13,7 @@ _ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 class ContextParams(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)  # sin coerción: "1" o true -> 422
     customer: Id | None = None
     artist: Id | None = None
     genre: Id | None = None

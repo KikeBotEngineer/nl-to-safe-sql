@@ -8,6 +8,12 @@ DB_PATH = os.environ.get("CHINOOK_DB") or str(
 )
 
 
+# Capa 5: solo lectura. Todo lo demás (ATTACH, PRAGMA, escrituras, DDL) se deniega.
+_ALLOWED = frozenset({
+    sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE,
+})
+
+
 class QueryTimeout(Exception):
     pass
 
@@ -24,6 +30,9 @@ def connect() -> sqlite3.Connection:
         )
     conn = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
     conn.execute("PRAGMA query_only = ON")
+    conn.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)  # sin ATTACH: no crea archivos nuevos
+    conn.set_authorizer(lambda action, *_: sqlite3.SQLITE_OK if action in _ALLOWED
+                        else sqlite3.SQLITE_DENY)
     conn.row_factory = _dict_row
     return conn
 

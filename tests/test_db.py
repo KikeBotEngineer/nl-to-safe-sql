@@ -12,7 +12,7 @@ if not db.Path(db.DB_PATH).is_file():
 
 def test_insert_fails():
     conn = db.connect()
-    with pytest.raises(sqlite3.OperationalError):
+    with pytest.raises(sqlite3.DatabaseError):  # el autorizador deniega antes de query_only
         conn.execute("INSERT INTO Genre (GenreId, Name) VALUES (999, 'x')")
     conn.close()
 
