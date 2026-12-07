@@ -2,6 +2,7 @@
 name = "nl-to-safe-sql"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
+license = "MIT"
 dependencies = ["fastapi", "uvicorn", "pydantic>=2", "spacy>=3.8,<3.9", "rapidfuzz", "pyyaml"]
 
 [project.optional-dependencies]
@@ -9,7 +10,7 @@ llm = ["google-genai"]
 dev = ["pytest", "ruff", "httpx"]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

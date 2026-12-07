@@ -176,4 +176,6 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) corre lo mismo y adem�
 
 ## Licencias
 
+El código está bajo licencia [MIT](LICENSE).
+
 El dataset Chinook es del proyecto [lerocha/chinook-database](https://github.com/lerocha/chinook-database) (licencia MIT) y se descarga con `scripts/download_chinook.py`; no se incluye en el repositorio.
