@@ -91,7 +91,7 @@ Cada nivel asigna una confianza fija (1.0 / 0.9 / 0.7 / 0.6). La respuesta dice 
 |---|---|---|
 | `ready` | Intención clara y requeridos completos | `sql`, `params` y, si se pidió, `rows` |
 | `missing_params` | Falta un requerido | `missing: ["customer"]` + mensaje sugerido. **Sin SQL** |
-| `ambiguous` | Un valor coincide con varios registros ("Santos" → 2 clientes): dos o más candidatos superan el umbral mínimo y quedan a pocos puntos del mejor | `candidates` por parámetro. **Sin SQL**. El usuario responde reescribiendo el nombre completo; el servidor no acepta un ID elegido por el cliente |
+| `ambiguous` | Un valor coincide con varios registros ("Frank" → Frank Harris y Frank Ralston): dos o más candidatos superan el umbral mínimo y quedan a pocos puntos del mejor | `candidates` por parámetro. **Sin SQL**. El usuario responde reescribiendo el nombre completo; el servidor no acepta un ID elegido por el cliente |
 | `unsupported` | La pregunta trae un filtro que la intención no admite ("ventas por país de rock") o dos valores del mismo tipo (`multiple_*`) | `message` que explica qué no se puede filtrar. **Sin SQL**: nunca se devuelven datos con un filtro descartado |
 | `no_intent` | Ninguna intención supera el umbral | Lista de ejemplos de preguntas soportadas |
 
@@ -111,7 +111,7 @@ Un mes sin año o una fecha relativa dan `missing_params` con `missing: ["period
 | 2 | Las plantillas están en el código y las revisa una persona | Tablas o columnas inventadas, *joins* peligrosos |
 | 3 | No hay identificadores variables: cada variante de orden o agrupación es una plantilla completa | Inyección en partes no parametrizables |
 | 4 | Entidades validadas contra catálogos de la BD | Consultas con valores que no existen |
-| 5 | Conexión `file:chinook.db?mode=ro` + `PRAGMA query_only = ON` | Escrituras, aunque fallaran las capas anteriores |
+| 5 | Conexión `file:chinook.db?mode=ro` + `PRAGMA query_only = ON` + *authorizer* de SQLite que solo permite lecturas + `ATTACH` deshabilitado | Escrituras, aunque fallaran las capas anteriores (incluye `ATTACH`, `VACUUM INTO` y `PRAGMA query_only = OFF`) |
 | 6 | `LIMIT` obligatorio en toda plantilla (máximo 100) y timeout de 2 s con `set_progress_handler` | Consultas costosas |
 | 7 | El LLM solo elige de un enum y su salida se valida | Que el modelo influya en el SQL |
 
